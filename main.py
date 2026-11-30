@@ -1,5 +1,6 @@
 """Classify an irregular vibration series and locate its baseline change."""
 
+import bisect
 import json
 import math
 import os
@@ -27,12 +28,13 @@ def classify(times, values):
     active = [t for t, x in signal]
 
     # A lone low reading surrounded by active ones is a glitch, not inactivity.
+    ranked = sorted(active)
     for t, x in zip(times, values):
         if x >= edge:
             continue
-        before = max((s for s in active if s <= t), default=None)
-        after = min((s for s in active if s >= t), default=None)
-        if before is not None and after is not None and t - before <= 3 and after - t <= 3:
+        left = bisect.bisect_right(ranked, t) - 1
+        right = bisect.bisect_left(ranked, t)
+        if left >= 0 and right < len(ranked) and t - ranked[left] <= 3 and ranked[right] - t <= 3:
             active.append(t)
     active.sort()
 
