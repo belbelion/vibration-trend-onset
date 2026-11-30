@@ -86,9 +86,9 @@ def classify(times, values):
     first, last = max(groups, key=weight)
     peak = max(sy[first:last + 1])
     tail = med(sy[max(0, n - 6):])
-
     crest = max(smooth[first:last + 1])
     settle = med(smooth[max(0, n - 6):])
+
     if crest - settle > 0.2 and settle - base < (crest - base) * 0.6:
         label = "spike_recovery"
     elif last < n - 4 and tail < base + step:
@@ -102,9 +102,9 @@ def classify(times, values):
 
     if label == "sustained_rise":
         # A rising baseline starts when it clears the early noise for good.
-        cut = next((k for k in range(first, n - 8)
+        cut = next((k for k in range(first, max(first + 1, n - 8))
                     if smooth[k] > base + 0.25 and min(smooth[k:k + 5]) > base + 0.2
-                    and smooth[k + 8] > base + 0.4), first)
+                    and (k + 8 >= n or smooth[k + 8] > base + 0.4)), first)
         return {"label": label, "onset_time": st[cut]}
 
     # A change begins where the local level departs most sharply from its past.
